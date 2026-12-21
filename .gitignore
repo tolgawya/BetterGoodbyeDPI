@@ -1,0 +1,9 @@
+# GoodbyeDPI binaries are downloaded by scripts/fetch-goodbyedpi.* (see payload/README.md)
+payload/*.exe
+payload/*.dll
+payload/*.sys
+
+# build output
+*.exe
+*.syso
+dist/
