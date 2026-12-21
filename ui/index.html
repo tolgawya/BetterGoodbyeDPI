@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetterGoodbyeDPI</title>
+<style>
+:root{
+  --bg:#000; --s1:#0a0a0c; --s2:#101013; --s3:#16161a;
+  --line:#1c1c21; --line2:#2a2a31;
+  --t1:#f4f4f6; --t2:#a3a3ad; --t3:#6a6a74;
+  --blue:#4d8dff; --blue2:#2f6bff; --gold:#e8ba48; --gold2:#f6d688;
+  --green:#34d399; --red:#ff5d5d; --amber:#ffb547; --violet:#a78bfa; --cyan:#4fd1e8; --pink:#ff7ab8;
+  --r:16px; --r2:11px;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--t1);
+  font:13.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#222228;border-radius:10px;border:3px solid #000}
+::-webkit-scrollbar-track{background:transparent}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono);font-size:12.5px}
+.app{height:100%;display:flex;flex-direction:column}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:13px 20px 12px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:radial-gradient(90% 90% at 50% 40%,#2a2210 0,#0a0a0c 70%);border:1px solid #23325e;box-shadow:0 0 24px -6px #e8ba4855}
+.brand b{font-size:16px;font-weight:650;letter-spacing:.2px}
+.brand small{display:block;color:var(--t3);font-size:12px;margin-top:-1px}
+.sp{flex:1}
+.pill{display:flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--line2);background:var(--s1);font-weight:600;font-size:12.5px;letter-spacing:.3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}
+.pill.on{border-color:#1f4d3c;background:#06140f;color:var(--green)}
+.pill.on .dot{background:var(--green);box-shadow:0 0 0 0 #34d39988;animation:pulse 2s infinite}
+.pill.off{color:var(--t2)} .pill.none{border-color:#4a3a14;background:#140f04;color:var(--amber)} .pill.none .dot{background:var(--amber)}
+.pill.busy{border-color:#1d2f57;background:#060b16;color:var(--blue)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #34d39977}70%{box-shadow:0 0 0 9px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+.power{height:36px;padding:0 16px;border-radius:11px;display:flex;align-items:center;gap:8px;font-weight:600;
+  border:1px solid var(--line2);background:var(--s2);transition:.15s}
+.power:hover{border-color:#3a3a44;background:var(--s3)}
+.power.stop{color:#ffb3b3} .power.go{color:#bfe9d6}
+
+/* ---------- layout ---------- */
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:450px 1fr;gap:16px;padding:14px 20px 18px}
+.col{min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;padding-right:4px;margin-right:-4px}
+.col>*{flex:none}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px}
+.card h3{font-size:11.5px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase;color:var(--t3);margin-bottom:10px;display:flex;align-items:center;gap:8px;height:18px}
+.card h3 .x{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:16px}
+.hero::before{content:"";position:absolute;inset:-60% -20% auto auto;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,var(--glow,#2f6bff33),transparent 65%);pointer-events:none}
+.hero .row{display:flex;align-items:center;gap:14px}
+.shield{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;background:#0d0d10;border:1px solid var(--line2)}
+.shield svg{width:26px;height:26px;stroke-width:1.9}
+.hero .t{font-size:19px;font-weight:650;letter-spacing:.1px}
+.hero .s{color:var(--t2);font-size:12.5px;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;
+  background:var(--s3);border:1px solid var(--line2);color:var(--t2);white-space:nowrap}
+.chip b{color:var(--t1);font-weight:600}
+.chip.blue{background:#0a1430;border-color:#1c2f5e;color:#a9c4ff}.chip.gold{background:#1a1406;border-color:#4a3a14;color:var(--gold2)}
+.chip.green{background:#06140f;border-color:#1f4d3c;color:#8ff0c8}.chip.red{background:#1a0808;border-color:#4d1f1f;color:#ffb0b0}
+.chip.gray{color:var(--t3)}
+.callout{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:var(--r2);
+  background:#140f04;border:1px solid #3d300f;color:#ffd99a;font-size:12.5px}
+.callout svg{color:var(--amber);margin-top:1px}
+
+/* badges */
+.bdg{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:46px;padding:0 7px;border-radius:6px;
+  font-size:10.5px;font-weight:700;letter-spacing:.6px;border:1px solid}
+.g-TTL{color:#9cbcff;background:#0b1631;border-color:#1f3466}.g-SEQ{color:#c7b6ff;background:#150f2b;border-color:#33285e}
+.g-KARMA{color:var(--gold2);background:#1a1406;border-color:#4a3a14}.g-FAKE{color:#9ae6f3;background:#06171b;border-color:#174149}
+.g-PARÇA{color:#8ff0c8;background:#06140f;border-color:#1f4d3c}.g-PF{color:#ffb3d6;background:#1a0812;border-color:#4d1f36}
+.g-ÖZEL{color:var(--t1);background:var(--s3);border-color:var(--line2)}
+
+/* method picker */
+.picker{position:relative}
+.pbtn{width:100%;display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:12px;background:var(--s2);
+  border:1px solid var(--line2);transition:.15s;text-align:left}
+.pbtn:hover{border-color:#3a3a44}.pbtn.open{border-color:var(--blue);box-shadow:0 0 0 3px #4d8dff22}
+.pbtn .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbtn .pnote{color:var(--t3);font-size:12px;white-space:nowrap}
+.pbtn.dim{opacity:.45}
+.pop{position:absolute;left:0;right:0;top:52px;z-index:30;background:#0c0c0f;border:1px solid var(--line2);border-radius:14px;
+  box-shadow:0 24px 60px -10px #000,0 0 0 1px #000;display:none;flex-direction:column;max-height:420px}
+.pop.show{display:flex;animation:drop .14s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.pop .search{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--t3)}
+.pop .search input{flex:1;background:none;border:0;outline:0;color:var(--t1)}
+.pop .list{overflow:auto;padding:6px}
+.grp{padding:10px 8px 5px;display:flex;align-items:center;gap:8px;color:var(--t3);font-size:11.5px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:9px;cursor:pointer}
+.opt:hover{background:var(--s3)}.opt.sel{background:#0b1631}
+.opt .m{flex:1}.opt .n{color:var(--t3);font-size:11.5px}
+.opt .r{font-size:11.5px;color:var(--t3);display:flex;align-items:center;gap:6px;min-width:76px;justify-content:flex-end}
+.sd{width:7px;height:7px;border-radius:50%}
+.field{display:flex;align-items:center;gap:10px;margin-top:9px;height:40px;padding:0 12px;border-radius:11px;background:var(--s2);border:1px solid var(--line)}
+.field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #4d8dff22}
+.field input{flex:1;background:none;border:0;outline:0;font-family:var(--mono);font-size:12.5px}
+.field input::placeholder{color:#4a4a53;font-family:"Segoe UI",system-ui}
+.field .lbl{color:var(--t3);font-size:12px}
+
+/* scope */
+.scopes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.sc{height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--t2);font-weight:600;font-size:12.5px;transition:.15s;white-space:nowrap}
+.sc:hover{color:var(--t1)}
+.sc svg{width:16px;height:16px}
+.sc.sel{color:#fff;background:linear-gradient(180deg,#1b3570,#132650);box-shadow:inset 0 0 0 1px #2f4f96,0 6px 18px -8px #2f6bff88}
+.sc.sel.s2{background:linear-gradient(180deg,#3a2c0b,#261c06);box-shadow:inset 0 0 0 1px #6b5418,0 6px 18px -8px #e8ba4888;color:var(--gold2)}
+.scdesc{display:flex;gap:8px;align-items:flex-start;margin-top:9px;color:var(--t2);font-size:12.5px;min-height:36px}
+.scdesc svg{width:16px;height:16px;color:var(--t3);margin-top:1px}
+
+/* dns */
+.dnsrow{display:flex;align-items:center;gap:12px}
+.dnsrow .txt{flex:1}.dnsrow .txt b{font-weight:620}.dnsrow .txt span{display:block;color:var(--t3);font-size:12px}
+.sw{width:42px;height:24px;border-radius:99px;background:#26262d;position:relative;transition:.18s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8a8a94;transition:.18s}
+.sw.on{background:var(--blue2)}.sw.on::after{left:21px;background:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px;padding:4px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.seg button{height:40px;border-radius:9px;text-align:left;padding:0 12px;transition:.15s}
+.seg button b{display:block;font-size:13px;font-weight:600}.seg button span{display:block;font-size:11px;color:var(--t3);font-family:var(--mono)}
+.seg button.sel{background:var(--s3);box-shadow:inset 0 0 0 1px #34343c}
+.seg button.sel b{color:var(--t1)}
+.seg.dis{opacity:.35;pointer-events:none}
+
+/* actions */
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.btn{height:42px;padding:0 15px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;
+  border:1px solid var(--line2);background:var(--s2);transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--s3);border-color:#3a3a44}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.primary{height:48px;font-size:14px;border:0;color:#fff;background:linear-gradient(180deg,#4d8dff,#2f6bff);box-shadow:0 10px 30px -12px #2f6bffaa,inset 0 1px 0 #ffffff33}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.primary.dirty{animation:glow 2.2s ease-in-out infinite}
+.btn.primary.ok{background:#06140f;color:#8ff0c8;border:1px solid #1f4d3c;box-shadow:none;opacity:1;cursor:default}
+@keyframes glow{50%{box-shadow:0 10px 36px -6px #2f6bffdd,inset 0 1px 0 #ffffff33}}
+.btn.gold{color:var(--gold2);border-color:#4a3a14;background:#120e05}.btn.gold:hover{background:#1a1406}
+.btn.danger{color:#ff9b9b;border-color:#3d1a1a;background:#0e0606}.btn.danger:hover{background:#1a0808}
+.acts .row{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #ffffff33;border-top-color:currentColor;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* right panel */
+.panel{min-height:0;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid var(--line)}
+.tab{height:38px;padding:0 14px;border-radius:10px 10px 0 0;color:var(--t3);font-weight:600;display:flex;align-items:center;gap:8px;position:relative}
+.tab:hover{color:var(--t2)}
+.tab.sel{color:var(--t1)}
+.tab.sel::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--blue)}
+.tab .n{font-size:10.5px;padding:1px 6px;border-radius:99px;background:var(--s3);color:var(--t2)}
+.pbody{flex:1;min-height:0;overflow:auto;padding:18px}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+.empty .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#1d1708,#0b0904);border:1px solid #3d300f;color:var(--gold);box-shadow:0 0 40px -10px #e8ba4855}
+.empty .ic svg{width:30px;height:30px}
+.empty h2{font-size:18px;font-weight:650;margin-top:6px}
+.empty p{color:var(--t2);max-width:420px}
+.empty .meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}
+
+/* progress */
+.prog{margin-bottom:16px}
+.prog .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.prog .hd b{font-size:15px;font-weight:650}.prog .hd span{color:var(--t3);font-size:12px}
+.prog .hd .c{margin-left:auto;font-family:var(--mono);color:var(--t2)}
+.bar{height:6px;border-radius:99px;background:#17171b;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue2),var(--blue),var(--gold));transition:width .35s ease;position:relative}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff55,transparent);animation:sh 1.4s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.stages{display:flex;gap:6px;margin-bottom:14px}
+.stg{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line);color:var(--t3);font-size:12px}
+.stg .k{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#1b1b20}
+.stg.act{color:var(--t1);border-color:#1d2f57}.stg.act .k{background:var(--blue2);color:#fff}
+.stg.done{color:var(--t2)}.stg.done .k{background:#0f3a2a;color:var(--green)}
+.sec{font-size:11.5px;font-weight:650;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin:16px 0 9px;display:flex;align-items:center;gap:8px}
+.sec .x{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(17px,1fr));gap:5px}
+.tl{aspect-ratio:1;border-radius:5px;background:#151519;border:1px solid #1d1d22;transition:.2s}
+.tl.cur{border-color:var(--blue);background:#0b1631;animation:blink 1s infinite}
+@keyframes blink{50%{background:#14244a}}
+.tl.ok{background:#0f3a2a;border-color:#1f6b4d}.tl.fail{background:#2a0e0e;border-color:#4d1f1f}.tl.invalid{background:#1b1430;border-color:#33285e}
+.legend{display:flex;gap:12px;margin-top:9px;color:var(--t3);font-size:11.5px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:3px;display:block}
+
+/* results table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 5px}
+.tbl th{white-space:nowrap;font-size:11px;font-weight:600;color:var(--t3);text-align:left;padding:0 10px 2px;letter-spacing:.3px}
+.tbl td{background:var(--s2);padding:9px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td:first-child{border-left:1px solid var(--line);border-radius:10px 0 0 10px}
+.tbl td:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0}
+.tbl tr.best td{background:#120e05;border-color:#4a3a14}
+.tbl tr.new td{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}}
+.mc{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dots{display:flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--green)}.dots i.x{background:var(--red)}
+.num{font-family:var(--mono);font-size:12.5px;color:var(--t2);white-space:nowrap}
+.okc{color:var(--green);display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.brk{display:flex;flex-wrap:wrap;gap:4px}
+.brk .chip{height:22px;font-size:11px;padding:0 8px}
+.bestbadge{font-size:10px;font-weight:800;letter-spacing:.8px;color:#1a1406;background:var(--gold);border-radius:5px;padding:2px 6px}
+
+/* result card */
+.result{border-radius:16px;padding:18px;margin-bottom:6px;background:linear-gradient(160deg,#1a1406,#0d0a04 55%,#080604);border:1px solid #4a3a14;position:relative;overflow:hidden}
+.result::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#e8ba4826,transparent 65%)}
+.result .lb{color:var(--gold);font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.result .mode{font-family:var(--mono);font-size:22px;font-weight:600;margin:6px 0 12px;color:#fff}
+.result .btns{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.result.bad{background:linear-gradient(160deg,#1a0808,#0c0505 60%);border-color:#4d1f1f}
+.result.bad .lb{color:#ff9b9b}
+
+.tnote{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:var(--r2);background:#0a1430;border:1px solid #1c2f5e;color:#c4d6ff;font-size:12.5px;margin-bottom:12px}
+.tnote.warn{background:#140f04;border-color:#3d300f;color:#ffd99a}.tnote.warn svg{color:var(--amber)}
+
+/* sites */
+.banner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;margin-bottom:14px;border:1px solid}
+.banner .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.banner b{font-size:15px}.banner span{display:block;color:var(--t2);font-size:12.5px}
+.banner.good{background:#06140f;border-color:#1f4d3c}.banner.good .ic{background:#0f3a2a;color:var(--green)}
+.banner.bad{background:#1a0808;border-color:#4d1f1f}.banner.bad .ic{background:#3a1010;color:var(--red)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.srow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line)}
+.av{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#1b1b20;color:var(--t2);flex:none}
+.srow .h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.srow .chip{height:22px;font-size:11px;padding:0 8px}
+
+/* log */
+.log{font-family:var(--mono);font-size:12px;line-height:1.6;color:#c9c9d1;white-space:pre-wrap;word-break:break-word;user-select:text}
+.log .ts{color:#4b4b55}.log .e{color:#ff9b9b}.log .o{color:#8ff0c8}
+
+/* toast & modal */
+.toasts{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{display:flex;align-items:center;gap:10px;min-width:280px;max-width:420px;padding:12px 14px;border-radius:13px;background:#101013;border:1px solid var(--line2);
+  box-shadow:0 18px 50px -10px #000;animation:tin .2s ease-out}
+.toast.ok svg{color:var(--green)}.toast.err{border-color:#4d1f1f}.toast.err svg{color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.mb{position:fixed;inset:0;z-index:80;background:#000000c4;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.mb.show{display:flex}
+.modal{width:440px;background:#0e0e11;border:1px solid #2f2f37;border-radius:18px;padding:22px;box-shadow:0 40px 90px -20px #000;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.modal .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:12px;background:#0b1631;color:var(--blue)}
+.modal.danger .ic{background:#1a0808;color:var(--red)}.modal.warn .ic{background:#140f04;color:var(--amber)}
+.modal h2{font-size:17px;font-weight:650}.modal p{color:var(--t2);margin-top:6px}
+.modal .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.modal .btn{height:38px}
+.btn.red{border:0;color:#fff;background:linear-gradient(180deg,#ff6b6b,#e04646)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1020px){.grid{grid-template-columns:1fr;overflow:auto}.col{overflow:visible}.panel{min-height:520px}}
+
+/* brand + language */
+.brand b .bt{color:var(--gold)}
+.lang{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--s1);border:1px solid var(--line2)}
+.lang button{height:26px;min-width:34px;padding:0 8px;border-radius:7px;font-size:11.5px;font-weight:700;letter-spacing:.5px;color:var(--t3)}
+.lang button:hover{color:var(--t1)}
+.lang button.sel{background:var(--s3);color:var(--t1);box-shadow:inset 0 0 0 1px #34343c}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo" id="logo"></div>
+    <div class="brand"><b><span class="bt">Better</span>GoodbyeDPI</b><small><span data-i="subtitle"></span> <span id="ver" class="mono" style="font-size:11px;color:#4b4b55"></span></small></div>
+    <div class="sp"></div>
+    <div class="lang" id="lang"></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillT">—</span></div>
+    <button class="power" id="power"></button>
+  </header>
+
+  <main class="grid">
+    <section class="col" id="left">
+      <div class="card hero" id="hero"></div>
+
+      <div class="card">
+        <h3><span data-i="h_method"></span><span class="x" id="methodHint"></span></h3>
+        <div class="picker" id="picker">
+          <button class="pbtn" id="pbtn"></button>
+          <div class="pop" id="pop">
+            <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" data-ph="search_ph"></div>
+            <div class="list" id="plist"></div>
+          </div>
+        </div>
+        <label class="field"><span class="lbl" data-i="custom"></span><input id="custom" spellcheck="false" data-ph="custom_ph"></label>
+      </div>
+
+      <div class="card">
+        <h3 data-i="h_scope"></h3>
+        <div class="scopes" id="scopes"></div>
+        <div class="scdesc" id="scdesc"></div>
+      </div>
+
+      <div class="card">
+        <h3>DNS</h3>
+        <div class="dnsrow">
+          <div class="txt"><b data-i="dns_t"></b><span data-i="dns_s"></span></div>
+          <button class="sw" id="dnsSw"></button>
+        </div>
+        <div class="seg" id="dnsSeg"></div>
+      </div>
+
+      <div class="acts">
+        <button class="btn primary" id="bApply"></button>
+        <div class="row">
+          <button class="btn gold" id="bTest"></button>
+          <button class="btn" id="bList"></button>
+          <button class="btn danger" id="bRemove"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="tabs" id="tabs">
+        <button class="tab sel" data-t="test"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg><span data-i="tab_test"></span></button>
+        <button class="tab" data-t="sites"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3"/></svg><span data-i="tab_sites"></span></button>
+        <button class="tab" data-t="log"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg><span data-i="tab_log"></span> <span class="n" id="logN">0</span></button>
+      </div>
+      <div class="pbody" id="pT"></div>
+      <div class="pbody" id="pS" hidden></div>
+      <div class="pbody" id="pL" hidden><div class="log" id="log"></div></div>
+    </section>
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="mb" id="mb"><div class="modal" id="modal"></div></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+const D={
+tr:{subtitle:"Gelişmiş GoodbyeDPI yöneticisi",h_method:"Yöntem",h_scope:"Kapsam",custom:"Özel",custom_ph:"Boş bırak ya da kendi parametreni yaz (örn. -6 --set-ttl 5)",search_ph:"Ara: ttl, -6, frag…",
+ dns_t:"Şifresiz DNS sorgularını yönlendir",dns_s:"Discord uygulamasının hızlı açılması için gerekli",tab_test:"Test",tab_sites:"Siteler",tab_log:"Kayıt",
+ st_none:"KURULU DEĞİL",st_on:"ÇALIŞIYOR",st_off:"DURDURULDU",pw_install:"Kur",pw_stop:"Durdur",pw_start:"Başlat",
+ h_none:"Kurulu değil",h_none_s:"Ayarları seçip “Kur” ile servisi oluştur.",h_on:"Koruma aktif",h_on_all:"Yasaklı siteler ve Discord açılıyor",h_on_list:"Listedeki sitelerin engeli aşılıyor",
+ h_off:"Durduruldu",h_off_s:"Servis kurulu ama çalışmıyor.",dns_off:"kapalı",
+ w_legacy:"Eski <b>DiscordDPI</b> kurulumu bulundu. <b>Uygula</b> ile BetterGoodbyeDPI'a taşı; ayarların ve site listen korunur.",
+ w_other:"Servis eski klasörden çalışıyor. <b>Uygula</b> ile bu programa taşı.",w_old:"Eski <b>GoodbyeDPI</b> servisi de kurulu. Kurulumda kaldırılması önerilir.",
+ custom_on:"Özel parametre kullanılacak",no_result:"Sonuç yok",
+ g_TTL:["TTL'li sahte paket","Sahte paket belirli adım sonra yok olur"],g_SEQ:["Bozuk sıra / sağlama","Sahte paket sunucuda geçersiz sayılır"],g_KARMA:["Karma","Forumlarda paylaşılan birleşimler"],
+ g_FAKE:["Sahte paket çeşitleri","Tekrar ve rastgele içerik"],"g_PARÇA":["Sadece parçalama","Sahte paket kullanmaz"],"g_P+F":["Parçalama + sahte paket","İki tekniği birlikte uygular"],
+ n_rec_tt:"Önerilen · Türk Telekom",n_vodafone:"Vodafone forum önerisi",n_trfixed:"goodbyedpi-turkey-fixed",n_quic:"QUIC'i tüm sitelerde engeller",n_nofake:"Sahte paketsiz yedek",
+ sc0:"Sadece liste",sc0d:"Hile yalnızca site listesindeki adreslere (varsayılan: Discord) uygulanır; diğer sitelere hiç dokunulmaz.",
+ sc1:"+ Gizli SNI",sc1d:"Alan adı görünmeyen bağlantılara da uygulanır. Yasaklı siteler çoğu zaman açılır.",
+ sc2:"Her yerde",sc2d:"Tüm HTTPS bağlantılarına uygulanır. Hiçbir siteyi bozmadığını testle doğrula.",
+ scs0:"Sadece liste",scs1:"Liste + gizli SNI",scs2:"Her yerde",
+ a_install:"Kur ve başlat",a_apply:"Değişiklikleri uygula",a_uptodate:"Ayarlar güncel",a_test:"Otomatik test",a_list:"Site listesi",a_remove:"Kaldır",
+ c_discord:"Discord",th_mode:"Ayar",th_avg:"Ortalama",th_broken:"Bozulan site",th_banned:"Yasaklı",none:"Yok",best:"EN İYİ",
+ b_dnsok:"DNS doğru",b_dnsbad:"DNS yanlış",b_dblk:"Discord engelli",b_dopen:"Discord engelsiz",b_normal:"Normal site",b_banned:"Engelli",b_nobanned:"Engelli site bulunmadı",
+ r_none:"Uygun ayar bulunamadı",r_dns:"DNS yanlış çözülüyor. DNS yönlendirmeyi aç ya da hedefi değiştirip tekrar dene.",
+ r_nogdpi:"Bu hatta GoodbyeDPI yetmiyor olabilir. Özel parametre deneyebilir ya da farklı bir araç (Zapret) düşünebilirsin.",
+ r_best:"En iyi ayar",r_avg:"ortalama",r_nobroken:"Bozulan site yok",r_broken:"{0} site bozuluyor",r_unlocked:"Yasaklı <b>{0}/{1}</b> açıldı",
+ r_warn:"Hiçbir ayar tüm siteleri korumadı. Kapsamı <b>Sadece liste</b> yapmayı düşün.",r_use:"Bu ayarla kur",r_pick:"Sadece seç",
+ last:"Son test",retest:"Yeniden test et",measured:"Ölçülen ayarlar",passed:"{0}/{1} ayar ilk elemeyi geçti",
+ e_title:"Hattına en uygun ayarı bul",e_body:"Test {0} farklı GoodbyeDPI ayarını sırayla dener, Discord'a bağlanma süresini ölçer. Kapsam “Her yerde” ise her ayarda 16 normal sitenin bozulup bozulmadığını ve yasaklı sitelerin açılıp açılmadığını da kontrol eder.",
+ e_min:"~5–8 dk",e_modes:"{0} ayar",e_sites:"16 + 4 site",e_start:"Otomatik testi başlat",
+ p_prep:"Hazırlanıyor",p_s1:"1. aşama · eleme",p_s2:"2. aşama · ölçüm",p_done:"Test tamamlandı",p_base:"Temel ölçüm",p_s1t:"Her ayar tek denemeyle",p_s2t:"Discord ×5 + 20 site",p_s2tl:"Discord ×5",
+ stg0:"Temel ölçüm",stg1:"Eleme",stg2:"Ölçüm",s1:"1. aşama",s1_passed:"{0} geçti",l_ok:"Geçti",l_fail:"Engellendi",l_inv:"Geçersiz",l_wait:"Sırada",
+ s2:"2. aşama",s2_x:"5 deneme · {0}",s2_all:"20 site",s2_only:"sadece Discord",
+ si_title:"Kurulu ayarın diğer sitelere etkisi",si_body:"Servisi birkaç saniye durdurup 16 normal siteyi ve 4 yasaklı siteyi GoodbyeDPI'sız dener, sonra açıkken tekrar dener ve farkı gösterir.",
+ si_start:"Kontrolü başlat",si_needrun:"Servis çalışırken kullanılabilir",si_running:"Siteler deneniyor",si_ok:"Bozulan site yok",si_bad:"{0} site bozuluyor",
+ si_sum:"{0} normal site kontrol edildi",si_unl:"{0}/{1} yasaklı site açıldı",si_again:"Tekrarla",si_normal:"Normal siteler",si_banned:"Yasaklı siteler",
+ si_fine:"Sorunsuz",si_broke:"Bozuldu",si_dead:"Zaten açılmıyor",si_open:"Açıldı",si_blk:"Engelli",si_noblk:"Engel yok",
+ m_old_t:"Eski GoodbyeDPI servisi bulundu",m_old_b:"İki servis aynı anda çalışırsa bağlantı sorunları çıkar. Eski servis kaldırılsın mı?",
+ cancel:"İptal",keep:"Bırak",remove_go:"Kaldır ve devam et",m_test_t:"Otomatik test",
+ m_test_b:"Test yaklaşık 5–8 dakika sürer ve bu sırada servis durur, bağlantın kopabilir. Test bitince servis eski ayarıyla kendiliğinden geri açılır.<br><br>Kapsam: <b>{0}</b>{1}",
+ m_test_list:" (diğer siteler kontrol edilmez)",later:"Vazgeç",start_test:"Testi başlat",
+ m_rm_t:"BetterGoodbyeDPI kaldırılsın mı?",m_rm_b:"Servis, WinDivert sürücüsü ve program klasörü silinir. Engelli siteler bundan sonra GoodbyeDPI olmadan açılmaz.",
+ picked:"Ayar seçildi. Kurmak için “Değişiklikleri uygula”.",opened:"BetterGoodbyeDPI açıldı · dosyalar: {0}",err:"HATA"},
+en:{subtitle:"A better GoodbyeDPI manager",h_method:"Method",h_scope:"Scope",custom:"Custom",custom_ph:"Leave empty or type your own arguments (e.g. -6 --set-ttl 5)",search_ph:"Search: ttl, -6, frag…",
+ dns_t:"Redirect plain DNS queries",dns_s:"Needed for the Discord app to start quickly",tab_test:"Test",tab_sites:"Sites",tab_log:"Log",
+ st_none:"NOT INSTALLED",st_on:"RUNNING",st_off:"STOPPED",pw_install:"Install",pw_stop:"Stop",pw_start:"Start",
+ h_none:"Not installed",h_none_s:"Pick your settings and press “Install”.",h_on:"Protection active",h_on_all:"Blocked sites and Discord are reachable",h_on_list:"Listed sites bypass the block",
+ h_off:"Stopped",h_off_s:"The service is installed but not running.",dns_off:"off",
+ w_legacy:"An older <b>DiscordDPI</b> install was found. Press <b>Apply</b> to migrate it to BetterGoodbyeDPI; your settings and site list are kept.",
+ w_other:"The service runs from an old folder. Press <b>Apply</b> to move it to this program.",w_old:"The original <b>GoodbyeDPI</b> service is also installed. Removing it during setup is recommended.",
+ custom_on:"Custom arguments will be used",no_result:"No results",
+ g_TTL:["Fake packet with TTL","The fake packet expires after a few hops"],g_SEQ:["Wrong seq / checksum","The server treats the fake packet as invalid"],g_KARMA:["Mixed","Combinations shared on forums"],
+ g_FAKE:["Fake packet variants","Resends and random payloads"],"g_PARÇA":["Fragmentation only","No fake packets"],"g_P+F":["Fragmentation + fake","Both techniques together"],
+ n_rec_tt:"Recommended · Türk Telekom",n_vodafone:"Vodafone forum tip",n_trfixed:"goodbyedpi-turkey-fixed",n_quic:"Blocks QUIC on every site",n_nofake:"Fallback without fake packets",
+ sc0:"List only",sc0d:"Applied only to hosts in the site list (default: Discord); other sites are never touched.",
+ sc1:"+ Hidden SNI",sc1d:"Also applied to connections whose domain can't be read. Blocked sites usually open.",
+ sc2:"Everywhere",sc2d:"Applied to every HTTPS connection. Use the test to confirm it breaks no site.",
+ scs0:"List only",scs1:"List + hidden SNI",scs2:"Everywhere",
+ a_install:"Install and start",a_apply:"Apply changes",a_uptodate:"Settings up to date",a_test:"Auto test",a_list:"Site list",a_remove:"Uninstall",
+ c_discord:"Discord",th_mode:"Setting",th_avg:"Average",th_broken:"Broken sites",th_banned:"Blocked",none:"None",best:"BEST",
+ b_dnsok:"DNS correct",b_dnsbad:"DNS wrong",b_dblk:"Discord blocked",b_dopen:"Discord not blocked",b_normal:"Regular sites",b_banned:"Blocked",b_nobanned:"No blocked site found",
+ r_none:"No working setting found",r_dns:"DNS resolves to a wrong address. Turn on DNS redirection or pick another target and retry.",
+ r_nogdpi:"GoodbyeDPI may not be enough on this line. Try custom arguments or consider another tool (Zapret).",
+ r_best:"Best setting",r_avg:"average",r_nobroken:"No site broken",r_broken:"{0} sites broken",r_unlocked:"Blocked <b>{0}/{1}</b> unlocked",
+ r_warn:"No setting kept every site working. Consider the <b>List only</b> scope.",r_use:"Install this setting",r_pick:"Just select",
+ last:"Last test",retest:"Run again",measured:"Measured settings",passed:"{0}/{1} settings passed screening",
+ e_title:"Find the best setting for your line",e_body:"The test tries {0} GoodbyeDPI settings one by one and measures how fast Discord connects. With the “Everywhere” scope it also checks, for each setting, whether 16 regular sites break and whether blocked sites open.",
+ e_min:"~5–8 min",e_modes:"{0} settings",e_sites:"16 + 4 sites",e_start:"Start auto test",
+ p_prep:"Preparing",p_s1:"Stage 1 · screening",p_s2:"Stage 2 · measuring",p_done:"Test complete",p_base:"Baseline",p_s1t:"One probe per setting",p_s2t:"Discord ×5 + 20 sites",p_s2tl:"Discord ×5",
+ stg0:"Baseline",stg1:"Screening",stg2:"Measuring",s1:"Stage 1",s1_passed:"{0} passed",l_ok:"Passed",l_fail:"Blocked",l_inv:"Invalid",l_wait:"Queued",
+ s2:"Stage 2",s2_x:"5 probes · {0}",s2_all:"20 sites",s2_only:"Discord only",
+ si_title:"Effect of the installed setting on other sites",si_body:"Stops the service for a few seconds, tries 16 regular and 4 blocked sites without GoodbyeDPI, then again with it on, and shows the difference.",
+ si_start:"Start check",si_needrun:"Available while the service is running",si_running:"Testing sites",si_ok:"No site broken",si_bad:"{0} sites broken",
+ si_sum:"{0} regular sites checked",si_unl:"{0}/{1} blocked sites unlocked",si_again:"Repeat",si_normal:"Regular sites",si_banned:"Blocked sites",
+ si_fine:"Fine",si_broke:"Broken",si_dead:"Unreachable anyway",si_open:"Unlocked",si_blk:"Blocked",si_noblk:"Not blocked",
+ m_old_t:"Original GoodbyeDPI service found",m_old_b:"Running both services at once causes connection problems. Remove the old service?",
+ cancel:"Cancel",keep:"Keep it",remove_go:"Remove and continue",m_test_t:"Auto test",
+ m_test_b:"The test takes about 5–8 minutes; the service stops meanwhile and your connection may drop. Afterwards the service comes back with its previous settings.<br><br>Scope: <b>{0}</b>{1}",
+ m_test_list:" (other sites are not checked)",later:"Not now",start_test:"Start test",
+ m_rm_t:"Uninstall BetterGoodbyeDPI?",m_rm_b:"The service, the WinDivert driver and the program folder will be removed. Blocked sites will no longer open without GoodbyeDPI.",
+ picked:"Setting selected. Press “Apply changes” to install it.",opened:"BetterGoodbyeDPI started · files: {0}",err:"ERROR"},
+ru:{subtitle:"Удобный менеджер GoodbyeDPI",h_method:"Метод",h_scope:"Охват",custom:"Свои",custom_ph:"Оставьте пустым или введите свои параметры (напр. -6 --set-ttl 5)",search_ph:"Поиск: ttl, -6, frag…",
+ dns_t:"Перенаправлять открытые DNS-запросы",dns_s:"Нужно, чтобы приложение Discord запускалось быстро",tab_test:"Тест",tab_sites:"Сайты",tab_log:"Журнал",
+ st_none:"НЕ УСТАНОВЛЕНО",st_on:"РАБОТАЕТ",st_off:"ОСТАНОВЛЕНО",pw_install:"Установить",pw_stop:"Стоп",pw_start:"Старт",
+ h_none:"Не установлено",h_none_s:"Выберите настройки и нажмите «Установить».",h_on:"Защита активна",h_on_all:"Заблокированные сайты и Discord доступны",h_on_list:"Сайты из списка обходят блокировку",
+ h_off:"Остановлено",h_off_s:"Служба установлена, но не запущена.",dns_off:"выкл.",
+ w_legacy:"Найдена старая установка <b>DiscordDPI</b>. Нажмите <b>Применить</b>, чтобы перенести её в BetterGoodbyeDPI; настройки и список сайтов сохранятся.",
+ w_other:"Служба запущена из старой папки. Нажмите <b>Применить</b>, чтобы перенести её в эту программу.",w_old:"Также установлена исходная служба <b>GoodbyeDPI</b>. Рекомендуется удалить её при установке.",
+ custom_on:"Будут использованы свои параметры",no_result:"Ничего не найдено",
+ g_TTL:["Фейковый пакет с TTL","Фейковый пакет исчезает через несколько хопов"],g_SEQ:["Неверный seq / checksum","Сервер считает фейковый пакет недействительным"],g_KARMA:["Комбинированные","Сочетания с форумов"],
+ g_FAKE:["Варианты фейков","Повторы и случайное содержимое"],"g_PARÇA":["Только фрагментация","Без фейковых пакетов"],"g_P+F":["Фрагментация + фейк","Обе техники вместе"],
+ n_rec_tt:"Рекомендуется · Türk Telekom",n_vodafone:"Совет с форума Vodafone",n_trfixed:"goodbyedpi-turkey-fixed",n_quic:"Блокирует QUIC на всех сайтах",n_nofake:"Запасной без фейков",
+ sc0:"Только список",sc0d:"Применяется только к адресам из списка сайтов (по умолчанию Discord); другие сайты не затрагиваются.",
+ sc1:"+ Скрытый SNI",sc1d:"Также применяется к соединениям, где домен не виден. Заблокированные сайты обычно открываются.",
+ sc2:"Везде",sc2d:"Применяется ко всем HTTPS-соединениям. Проверьте тестом, что ни один сайт не ломается.",
+ scs0:"Только список",scs1:"Список + скрытый SNI",scs2:"Везде",
+ a_install:"Установить и запустить",a_apply:"Применить изменения",a_uptodate:"Настройки актуальны",a_test:"Автотест",a_list:"Список сайтов",a_remove:"Удалить",
+ c_discord:"Discord",th_mode:"Настройка",th_avg:"Среднее",th_broken:"Сломанные сайты",th_banned:"Блок.",none:"Нет",best:"ЛУЧШИЙ",
+ b_dnsok:"DNS верный",b_dnsbad:"DNS неверный",b_dblk:"Discord заблокирован",b_dopen:"Discord не заблокирован",b_normal:"Обычные сайты",b_banned:"Заблокированы",b_nobanned:"Заблокированных сайтов нет",
+ r_none:"Рабочая настройка не найдена",r_dns:"DNS отдаёт неверный адрес. Включите перенаправление DNS или выберите другой сервер и повторите.",
+ r_nogdpi:"На этой линии GoodbyeDPI может не хватить. Попробуйте свои параметры или другой инструмент (Zapret).",
+ r_best:"Лучшая настройка",r_avg:"в среднем",r_nobroken:"Сломанных сайтов нет",r_broken:"Сломано сайтов: {0}",r_unlocked:"Открыто заблок.: <b>{0}/{1}</b>",
+ r_warn:"Ни одна настройка не сохранила работу всех сайтов. Попробуйте охват <b>Только список</b>.",r_use:"Установить эту настройку",r_pick:"Только выбрать",
+ last:"Последний тест",retest:"Повторить",measured:"Измеренные настройки",passed:"Отбор прошли {0}/{1}",
+ e_title:"Найдите лучшую настройку для своей линии",e_body:"Тест по очереди пробует {0} настроек GoodbyeDPI и измеряет скорость подключения к Discord. При охвате «Везде» он также проверяет, не ломаются ли 16 обычных сайтов и открываются ли заблокированные.",
+ e_min:"~5–8 мин",e_modes:"{0} настроек",e_sites:"16 + 4 сайта",e_start:"Запустить автотест",
+ p_prep:"Подготовка",p_s1:"Этап 1 · отбор",p_s2:"Этап 2 · замер",p_done:"Тест завершён",p_base:"Базовый замер",p_s1t:"Одна попытка на настройку",p_s2t:"Discord ×5 + 20 сайтов",p_s2tl:"Discord ×5",
+ stg0:"База",stg1:"Отбор",stg2:"Замер",s1:"Этап 1",s1_passed:"прошло: {0}",l_ok:"Прошла",l_fail:"Заблокирована",l_inv:"Неверная",l_wait:"В очереди",
+ s2:"Этап 2",s2_x:"5 попыток · {0}",s2_all:"20 сайтов",s2_only:"только Discord",
+ si_title:"Влияние установленной настройки на другие сайты",si_body:"На несколько секунд останавливает службу, проверяет 16 обычных и 4 заблокированных сайта без GoodbyeDPI, затем с ним и показывает разницу.",
+ si_start:"Начать проверку",si_needrun:"Доступно, пока служба работает",si_running:"Проверяем сайты",si_ok:"Сломанных сайтов нет",si_bad:"Сломано сайтов: {0}",
+ si_sum:"Проверено обычных сайтов: {0}",si_unl:"Открыто заблок.: {0}/{1}",si_again:"Повторить",si_normal:"Обычные сайты",si_banned:"Заблокированные сайты",
+ si_fine:"Работает",si_broke:"Сломан",si_dead:"Недоступен и без него",si_open:"Открыт",si_blk:"Заблокирован",si_noblk:"Не заблокирован",
+ m_old_t:"Найдена исходная служба GoodbyeDPI",m_old_b:"Две службы одновременно вызывают проблемы с соединением. Удалить старую службу?",
+ cancel:"Отмена",keep:"Оставить",remove_go:"Удалить и продолжить",m_test_t:"Автотест",
+ m_test_b:"Тест занимает около 5–8 минут; служба в это время остановлена, соединение может пропадать. После теста служба вернётся с прежними настройками.<br><br>Охват: <b>{0}</b>{1}",
+ m_test_list:" (другие сайты не проверяются)",later:"Не сейчас",start_test:"Начать тест",
+ m_rm_t:"Удалить BetterGoodbyeDPI?",m_rm_b:"Будут удалены служба, драйвер WinDivert и папка программы. Заблокированные сайты больше не будут открываться без GoodbyeDPI.",
+ picked:"Настройка выбрана. Нажмите «Применить изменения», чтобы установить её.",opened:"BetterGoodbyeDPI запущен · файлы: {0}",err:"ОШИБКА"}
+};
+const LOCALES={tr:"tr-TR",en:"en-GB",ru:"ru-RU"};
+let lang="tr";
+function t(k,...a){let s=(D[lang]&&D[lang][k]!==undefined)?D[lang][k]:D.en[k];if(s===undefined)return k;
+  if(typeof s==="string")a.forEach((v,i)=>{s=s.split("{"+i+"}").join(v)});return s}
+function applyStatic(){document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));document.documentElement.lang=lang;
+  $("#lang").innerHTML=["tr","en","ru"].map(l=>`<button data-lang="${l}" class="${l===lang?"sel":""}">${l.toUpperCase()}</button>`).join("")}
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const I={
+ shield:'<path d="M12 2.6 4.6 5.3v5.4c0 4.7 3.1 8.7 7.4 10.7 4.3-2 7.4-6 7.4-10.7V5.3z"/>',
+ shieldOk:'<path d="M12 2.6 4.6 5.3v5.4c0 4.7 3.1 8.7 7.4 10.7 4.3-2 7.4-6 7.4-10.7V5.3z"/><path d="m8.8 12 2.2 2.2 4.3-4.6"/>',
+ shieldOff:'<path d="M12 2.6 4.6 5.3v5.4c0 4.7 3.1 8.7 7.4 10.7 4.3-2 7.4-6 7.4-10.7V5.3z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',
+ power:'<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.6 1.6 0 0 0 8.6 21h6.8a1.6 1.6 0 0 0 1.6-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',alert:'<path d="M12 3.5 2.6 20h18.8z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',apply:'<path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',bolt:'<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>'
+};
+const ic=(n,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
+/* LOGO: swap this SVG to change the in-app logo */
+const LOGO='<svg viewBox="12 19 84 84" width="26" height="26"><rect x="39" y="58" width="22" height="8.5" rx="2.2" fill="#4d8cff"/><rect x="39" y="68.5" width="22" height="8.5" rx="2.2" fill="#294d9e"/><rect x="39" y="79" width="22" height="8.5" rx="2.2" fill="#294d9e"/><path d="M20 80C22 26 78 26 80 70M69 62l11 11 9-13" fill="none" stroke="#e8ba47" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="81" r="5" fill="#f7d687"/></svg>';
+const GROUPS=["TTL","SEQ","KARMA","FAKE","PARÇA","P+F"];
+const gcls=g=>"g-"+(g==="P+F"?"PF":g);
+const SCOPE_ICONS=["lock","layers","globe"];
+const sec=ms=>{const v=(ms/1000).toFixed(2);return (lang==="en"?v:v.replace(".",","))+(lang==="ru"?" с":lang==="en"?" s":" sn")};
+const fmtDate=d=>new Date(d).toLocaleString(LOCALES[lang],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const host=h=>h.replace(/^www\./,"");
+
+let S=null;
+const sel={mode:"--set-ttl 3",scope:1,dns:true,dnsIdx:1};
+let busy=null,test=null,sites=null,logs=[];
+
+/* ================= backend bridge ================= */
+const B=n=>(...a)=>window["ddpi_"+n](...a);
+const api={state:B("getState"),setLang:B("setLang"),install:B("install"),start:B("start"),stop:B("stop"),remove:B("remove"),
+  editList:B("editList"),checkSites:B("checkSites"),runTest:B("runTest")};
+
+function modeOf(args){return S.modes.find(m=>m.args===args)}
+function curMode(){return $("#custom").value.trim()||sel.mode}
+function dirty(){
+  if(!S||!S.installed||S.otherLocation) return true;
+  return curMode()!==S.mode||sel.scope!==S.scope||sel.dns!==S.dns||(sel.dns&&sel.dnsIdx!==S.dnsIdx);
+}
+
+/* ================= render ================= */
+function renderTop(){
+  const p=$("#pill"),tx=$("#pillT");p.className="pill";
+  if(busy){p.classList.add("busy");const d=p.querySelector(".dot");if(d)d.outerHTML='<span class="spin"></span>';tx.textContent=busy.title}
+  else{const d=p.querySelector(".spin");if(d)d.outerHTML='<span class="dot"></span>';
+    if(!S.installed){p.classList.add("none");tx.textContent=t("st_none")}
+    else if(S.running){p.classList.add("on");tx.textContent=t("st_on")}
+    else{p.classList.add("off");tx.textContent=t("st_off")}}
+  const pw=$("#power");pw.disabled=!!busy;
+  if(!S.installed){pw.className="power go";pw.innerHTML=ic("apply")+t("pw_install")}
+  else if(S.running){pw.className="power stop";pw.innerHTML=ic("power")+t("pw_stop")}
+  else{pw.className="power go";pw.innerHTML=ic("play")+t("pw_start")}
+}
+function renderHero(){
+  const h=$("#hero");let icon,col,title,sub;
+  if(!S.installed){icon="shield";col="var(--amber)";title=t("h_none");sub=t("h_none_s")}
+  else if(S.running){icon="shieldOk";col="var(--green)";title=t("h_on");sub=S.scope===2?t("h_on_all"):t("h_on_list")}
+  else{icon="shieldOff";col="var(--t3)";title=t("h_off");sub=t("h_off_s")}
+  h.style.setProperty("--glow",S.running?"#34d39926":S.installed?"#ffffff0a":"#ffb54722");
+  const m=S.installed&&modeOf(S.mode),dt=S.dns?S.dnsTargets[S.dnsIdx]:null;
+  let chips="";
+  if(S.installed) chips=`<div class="chips">
+      <span class="chip blue">${m?`<span class="bdg ${gcls(m.group)}" style="height:16px;min-width:0;font-size:9.5px">${esc(m.group)}</span>`:""}<b class="mono">${esc(S.mode)}</b></span>
+      <span class="chip">${ic(SCOPE_ICONS[S.scope])}<b>${t("scs"+S.scope)}</b></span>
+      <span class="chip">DNS <b>${dt?esc(dt.name):t("dns_off")}</b>${dt?`<span class="mono" style="font-size:11px">:${dt.port}</span>`:""}</span></div>`;
+  let warn="";
+  if(S.legacy) warn+=`<div class="callout">${ic("alert")}<div>${t("w_legacy")}</div></div>`;
+  else if(S.otherLocation) warn+=`<div class="callout">${ic("alert")}<div>${t("w_other")}</div></div>`;
+  if(S.oldSvc) warn+=`<div class="callout">${ic("alert")}<div>${t("w_old")}</div></div>`;
+  h.innerHTML=`<div class="row"><div class="shield" style="color:${col};box-shadow:0 0 30px -8px ${col}">${ic(icon)}</div>
+    <div><div class="t">${title}</div><div class="s">${sub}</div></div></div>${chips}${warn}`;
+}
+const lastResFor=a=>S.lastTest&&S.lastTest.results&&S.lastTest.results.find(x=>x.mode===a)||null;
+function renderPicker(){
+  const custom=$("#custom").value.trim();
+  const m=modeOf(sel.mode)||{group:"ÖZEL",args:sel.mode,note:""};
+  const b=$("#pbtn");b.classList.toggle("dim",!!custom);
+  b.innerHTML=`<span class="bdg ${gcls(m.group)}">${esc(m.group)}</span><span class="m mono">${esc(m.args)}</span>
+    ${m.note?`<span class="pnote">${esc(t("n_"+m.note))}</span>`:""}${ic("chev")}`;
+  $("#methodHint").innerHTML=custom?`<span class="chip gold" style="height:22px">${ic("bolt")}${t("custom_on")}</span>`:"";
+  const q=$("#q").value.trim().toLowerCase();let html="";
+  for(const g of GROUPS){
+    const gi=t("g_"+g);
+    const items=S.modes.filter(x=>x.group===g&&(!q||x.args.toLowerCase().includes(q)||g.toLowerCase().includes(q)||(x.note&&t("n_"+x.note).toLowerCase().includes(q))));
+    if(!items.length) continue;
+    html+=`<div class="grp"><span class="bdg ${gcls(g)}">${esc(g)}</span>${esc(gi[0])} · ${esc(gi[1])}</div>`;
+    for(const it of items){
+      const r=lastResFor(it.args),best=S.lastTest&&S.lastTest.best&&S.lastTest.best.mode===it.args;let right="";
+      if(best&&r) right=`<span style="color:var(--gold)">${ic("star")}</span>${sec(r.avgMs)}`;
+      else if(r) right=`<span class="sd" style="background:${r.broken.length?"var(--red)":r.ok===r.total?"var(--green)":"var(--amber)"}"></span>${sec(r.avgMs)}`;
+      html+=`<div class="opt ${it.args===sel.mode?"sel":""}" data-a="${esc(it.args)}"><span class="m mono">${esc(it.args)}</span>
+        ${it.note?`<span class="n">${esc(t("n_"+it.note))}</span>`:""}<span class="r">${right}</span></div>`;
+    }
+  }
+  $("#plist").innerHTML=html||`<div class="grp">${t("no_result")}</div>`;
+}
+function renderScope(){
+  $("#scopes").innerHTML=[0,1,2].map(i=>`<button class="sc s${i} ${sel.scope===i?"sel":""}" data-i="${i}">${ic(SCOPE_ICONS[i])}${t("sc"+i)}</button>`).join("");
+  $("#scdesc").innerHTML=ic("info")+`<span>${t("sc"+sel.scope+"d")}</span>`;
+}
+function renderDNS(){
+  $("#dnsSw").classList.toggle("on",sel.dns);
+  const seg=$("#dnsSeg");seg.classList.toggle("dis",!sel.dns);
+  seg.innerHTML=[1,0].map(i=>{const d=S.dnsTargets[i];return `<button class="${sel.dnsIdx===i?"sel":""}" data-i="${i}"><b>${esc(d.name)}</b><span>${esc(d.addr)}:${d.port}</span></button>`}).join("");
+}
+const btnHTML=(op,icon,label)=>busy&&busy.op===op?`<span class="spin"></span>${label}`:ic(icon)+label;
+function renderActions(){
+  const d=dirty(),a=$("#bApply");
+  a.innerHTML=btnHTML("install","apply",!S.installed?t("a_install"):t("a_apply"));
+  a.classList.toggle("dirty",d&&!busy);a.classList.toggle("ok",!d&&!busy&&S.installed);
+  if(!d&&!busy&&S.installed) a.innerHTML=ic("check")+t("a_uptodate");
+  $("#bTest").innerHTML=btnHTML("test","flask",t("a_test"));
+  $("#bList").innerHTML=btnHTML("list","list",t("a_list"));
+  $("#bRemove").innerHTML=btnHTML("remove","trash",t("a_remove"));
+  for(const id of ["#bApply","#bTest","#bList","#bRemove"]) $(id).disabled=!!busy;
+  if(!busy){a.disabled=S.installed&&!d;$("#bRemove").disabled=!S.installed}
+}
+
+/* ---------- test panel ---------- */
+function resultsTable(results,best,checkOthers,bannedN,live){
+  if(!results||!results.length) return "";
+  let rows="";
+  for(const r of results){
+    const m=modeOf(r.mode)||{group:"ÖZEL"},isBest=best&&best.mode===r.mode;
+    const dots=r.marks.split("").map(c=>`<i class="${c==="+"?"":"x"}"></i>`).join("");
+    const brk=!checkOthers||r.ok===0?`<span class="num">—</span>`:r.broken.length?`<div class="brk">${r.broken.map(h=>`<span class="chip red">${esc(host(h))}</span>`).join("")}</div>`:`<span class="okc">${ic("check")}${t("none")}</span>`;
+    const unl=checkOthers&&bannedN?`<span class="chip ${r.unlocked.length===bannedN?"gold":r.unlocked.length?"":"gray"}" style="height:22px">${r.unlocked.length}/${bannedN}</span>`:`<span class="num">—</span>`;
+    rows+=`<tr class="${isBest?"best":""} ${live&&r===results[results.length-1]?"new":""}">
+      <td><div class="mc"><span class="bdg ${gcls(m.group)}">${esc(m.group)}</span><span class="mono">${esc(r.mode)}</span>${isBest?`<span class="bestbadge">${t("best")}</span>`:""}</div></td>
+      <td><div class="dots">${dots}</div></td><td class="num">${r.ok?sec(r.avgMs):"—"}</td><td>${brk}</td><td>${unl}</td></tr>`;
+  }
+  return `<table class="tbl"><thead><tr><th>${t("th_mode")}</th><th>${t("c_discord")}</th><th>${t("th_avg")}</th><th>${t("th_broken")}</th><th>${t("th_banned")}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function baseChips(b){
+  if(!b) return "";
+  let h=`<span class="chip ${b.dnsOk?"green":"red"}">${ic(b.dnsOk?"check":"x")}${t(b.dnsOk?"b_dnsok":"b_dnsbad")}</span>`;
+  h+=`<span class="chip ${b.discordBlocked?"":"gold"}">${ic("lock")}${t(b.discordBlocked?"b_dblk":"b_dopen")}</span>`;
+  if(b.checkOthers){h+=`<span class="chip">${ic("globe")}${t("b_normal")} <b>${b.compatOk}/${b.compatTotal}</b></span>`;
+    h+=b.banned.length?`<span class="chip gold">${ic("lock")}${t("b_banned")}: ${b.banned.map(x=>esc(host(x))).join(", ")}</span>`:`<span class="chip gray">${t("b_nobanned")}</span>`}
+  return `<div class="chips" style="margin:0 0 4px">${h}</div>`;
+}
+function resultCard(best,base,scope,canInstall){
+  if(!best) return `<div class="result bad"><div class="lb">${ic("x")}${t("r_none")}</div><p style="color:var(--t2);margin-top:8px">${base&&!base.dnsOk?t("r_dns"):t("r_nogdpi")}</p></div>`;
+  const co=scope!==0;
+  let ch=`<span class="chip green">${ic("check")}${t("c_discord")} <b>${best.ok}/${best.total}</b></span><span class="chip">${ic("clock")}<b>${sec(best.avgMs)}</b> ${t("r_avg")}</span>`;
+  if(co){ch+=best.broken.length?`<span class="chip red">${ic("alert")}${t("r_broken",best.broken.length)}</span>`:`<span class="chip green">${ic("shieldOk")}${t("r_nobroken")}</span>`;
+    if(base&&base.banned.length) ch+=`<span class="chip gold">${ic("lock")}${t("r_unlocked",best.unlocked.length,base.banned.length)}</span>`}
+  return `<div class="result"><div class="lb">${ic("star")}${t("r_best")}</div><div class="mode">${esc(best.mode)}</div><div class="chips" style="margin:0">${ch}</div>
+    ${co&&best.broken.length?`<div class="callout">${ic("alert")}<div>${t("r_warn")}</div></div>`:""}
+    ${canInstall?`<div class="btns"><button class="btn primary" style="height:42px" id="bUseBest">${ic("apply")}${t("r_use")}</button><button class="btn" id="bPickBest">${t("r_pick")}</button></div>`:""}</div>`;
+}
+function renderTest(){
+  const p=$("#pT");
+  if(!test){
+    const L=S.lastTest;
+    if(L&&(L.results&&L.results.length||L.stage1N)){
+      p.innerHTML=`<div class="sec" style="margin-top:0">${ic("clock")}${t("last")} · ${fmtDate(L.when)} <span class="x" style="display:flex;gap:6px;align-items:center"><span class="chip">${t("scs"+L.scope)}</span><button class="btn gold" id="bRetest" style="height:28px;padding:0 11px;font-size:12px;border-radius:9px" ${busy?"disabled":""}>${ic("refresh")}${t("retest")}</button></span></div>
+        ${baseChips(L.base)}<div style="height:10px"></div>${resultCard(L.best,L.base,L.scope,!!L.best&&(!S.installed||L.best.mode!==S.mode||L.scope!==S.scope))}
+        <div class="sec">${t("measured")} <span class="x">${t("passed",L.passed,L.stage1N)}</span></div>
+        ${resultsTable(L.results,L.best,L.base.checkOthers,L.base.banned.length,false)}`;
+    }else{
+      p.innerHTML=`<div class="empty"><div class="ic">${ic("flask")}</div><h2>${t("e_title")}</h2><p>${t("e_body",S.modes.length)}</p>
+        <div class="meta"><span class="chip">${ic("clock")}${t("e_min")}</span><span class="chip">${ic("layers")}${t("e_modes",S.modes.length)}</span><span class="chip">${ic("globe")}${t("e_sites")}</span></div>
+        <button class="btn gold" id="bRetest" style="height:44px;padding:0 20px" ${busy?"disabled":""}>${ic("flask")}${t("e_start")}</button></div>`;
+    }
+    return;
+  }
+  const T=test,n1=T.list1?T.list1.length:0,d1=T.s1.filter(Boolean).length,n2=T.list2?T.list2.length:0,d2=T.results.length,ph=T.phase;
+  let pct=0,label=t("p_prep"),cnt="";
+  if(ph==="stage1"){pct=n1?d1/n1*60:0;label=t("p_s1");cnt=`${d1}/${n1}`}
+  else if(ph==="stage2"){pct=60+(n2?d2/n2*40:0);label=t("p_s2");cnt=`${d2}/${n2}`}
+  else if(ph==="done"){pct=100;label=t("p_done")}
+  else if(ph==="baseline"){pct=2;label=t("p_base")}
+  const sub=ph==="stage1"?t("p_s1t"):ph==="stage2"?(T.checkOthers?t("p_s2t"):t("p_s2tl")):(T.text||"");
+  const st=(k,a,txt)=>`<div class="stg ${a}"><span class="k">${a==="done"?"✓":k}</span>${txt}</div>`;
+  const a0=ph==="prep"||ph==="baseline"?"act":"done",a1=ph==="stage1"?"act":(ph==="stage2"||ph==="done")?"done":"",a2=ph==="stage2"?"act":ph==="done"?"done":"";
+  let tiles="";
+  for(let i=0;i<n1;i++){const r=T.s1[i];const cls=r?r.state:(ph==="stage1"&&i===d1?"cur":"");
+    tiles+=`<div class="tl ${cls}" title="${esc(T.list1[i])}${r&&r.ms?" · "+sec(r.ms):""}"></div>`}
+  p.innerHTML=`
+    ${ph==="done"?resultCard(T.best,T.base,T.scope,true):`<div class="prog"><div class="hd"><b>${label}</b><span>${esc(sub)}</span><span class="c">${cnt}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
+    <div class="stages" style="margin-top:${ph==="done"?"14px":"0"}">${st(0,a0,t("stg0"))}${st(1,a1,t("stg1"))}${st(2,a2,t("stg2"))}</div>
+    ${T.notes.map(n=>`<div class="tnote warn">${ic("alert")}<div>${esc(n)}</div></div>`).join("")}
+    ${baseChips(T.base)}
+    ${n1?`<div class="sec">${t("s1")} <span class="x">${t("s1_passed",T.s1.filter(x=>x&&x.state==="ok").length)}</span></div><div class="tiles">${tiles}</div>
+      <div class="legend"><span><i style="background:#1f6b4d"></i>${t("l_ok")}</span><span><i style="background:#4d1f1f"></i>${t("l_fail")}</span><span><i style="background:#33285e"></i>${t("l_inv")}</span><span><i style="background:#1d1d22"></i>${t("l_wait")}</span></div>`:""}
+    ${T.results.length?`<div class="sec">${t("s2")} <span class="x">${t("s2_x",T.checkOthers?t("s2_all"):t("s2_only"))}</span></div>${resultsTable(T.results,T.best,T.checkOthers,T.base?T.base.banned.length:0,ph!=="done")}`:""}`;
+}
+function renderSites(){
+  const p=$("#pS");
+  if(!sites){
+    p.innerHTML=`<div class="empty"><div class="ic" style="color:var(--blue);background:radial-gradient(circle at 30% 20%,#101c3a,#070b16);border-color:#1c2f5e;box-shadow:0 0 40px -10px #4d8dff55">${ic("globe")}</div>
+      <h2>${t("si_title")}</h2><p>${t("si_body")}</p>
+      <button class="btn" id="bCheck2" style="height:44px;padding:0 20px" ${busy||!S.running?"disabled":""}>${ic("globe")}${t("si_start")}</button>
+      ${!S.running?`<span style="color:var(--t3);font-size:12px">${t("si_needrun")}</span>`:""}</div>`;return;
+  }
+  if(sites.running){p.innerHTML=`<div class="empty"><span class="spin" style="width:34px;height:34px;border-width:3px;color:var(--blue)"></span><h2>${t("si_running")}</h2><p>${esc(sites.text||"")}</p></div>`;return}
+  const broken=sites.compat.filter(r=>r.base&&!r.now),bl=sites.banned.filter(r=>!r.base),unl=bl.filter(r=>r.now);
+  const row=(r,kind)=>{let c;
+    if(kind==="c") c=!r.base?`<span class="chip gray">${t("si_dead")}</span>`:r.now?`<span class="chip green">${ic("check")}${t("si_fine")}</span>`:`<span class="chip red">${ic("x")}${t("si_broke")}</span>`;
+    else c=r.base?`<span class="chip gray">${t("si_noblk")}</span>`:r.now?`<span class="chip gold">${ic("check")}${t("si_open")}</span>`:`<span class="chip red">${ic("lock")}${t("si_blk")}</span>`;
+    return `<div class="srow"><span class="av">${esc(host(r.host)[0].toUpperCase())}</span><span class="h">${esc(host(r.host))}</span>${c}</div>`};
+  p.innerHTML=`<div class="banner ${broken.length?"bad":"good"}"><div class="ic">${ic(broken.length?"alert":"shieldOk")}</div>
+     <div><b>${broken.length?t("si_bad",broken.length):t("si_ok")}</b><span>${t("si_sum",sites.compat.filter(r=>r.base).length)}${bl.length?" · "+t("si_unl",unl.length,bl.length):""} · ${fmtDate(sites.when)}</span></div>
+     <button class="btn" id="bCheck3" style="margin-left:auto;height:36px" ${busy?"disabled":""}>${ic("refresh")}${t("si_again")}</button></div>
+   <div class="sec" style="margin-top:4px">${t("si_normal")}</div><div class="sgrid">${sites.compat.map(r=>row(r,"c")).join("")}</div>
+   <div class="sec">${t("si_banned")}</div><div class="sgrid">${sites.banned.map(r=>row(r,"b")).join("")}</div>`;
+}
+function renderLog(){
+  $("#log").innerHTML=logs.map(l=>`<div><span class="ts">${l.ts}</span>  <span class="${l.k||""}">${esc(l.s)}</span></div>`).join("");
+  $("#logN").textContent=logs.length;const pl=$("#pL");pl.scrollTop=pl.scrollHeight;
+}
+function render(){applyStatic();renderTop();renderHero();renderPicker();renderScope();renderDNS();renderActions();renderTest();renderSites()}
+
+/* ================= interaction ================= */
+function toast(kind,text){const el=document.createElement("div");el.className="toast "+kind;el.innerHTML=ic(kind==="ok"?"check":kind==="err"?"alert":"info")+`<div>${esc(text)}</div>`;
+  $("#toasts").appendChild(el);setTimeout(()=>{el.style.transition=".3s";el.style.opacity=0;setTimeout(()=>el.remove(),300)},kind==="err"?7000:3800)}
+function modal({kind="",icon="info",title,body,buttons}){
+  return new Promise(res=>{const m=$("#modal");m.className="modal "+kind;
+    m.innerHTML=`<div class="ic">${ic(icon)}</div><h2>${title}</h2><p>${body}</p><div class="btns">${buttons.map((b,i)=>`<button class="btn ${b.cls||""}" data-mi="${i}">${b.label}</button>`).join("")}</div>`;
+    $("#mb").classList.add("show");
+    m.querySelectorAll("button").forEach(b=>b.onclick=ev=>{ev.stopPropagation();$("#mb").classList.remove("show");res(buttons[+b.dataset.mi].v)});
+  })}
+function addLog(s,k){logs.push({ts:new Date().toLocaleTimeString(LOCALES[lang]),s,k});if(logs.length>2000)logs.shift();renderLog()}
+async function call(fn,...a){try{const r=await fn(...a);if(r&&r.error){toast("err",r.error);return false}return true}catch(e){toast("err",String(e));return false}}
+
+async function doInstall(mode){
+  let removeOld=false;
+  if(S.oldSvc){const v=await modal({kind:"warn",icon:"alert",title:t("m_old_t"),body:t("m_old_b"),
+      buttons:[{label:t("cancel"),v:null},{label:t("keep"),v:false},{label:t("remove_go"),cls:"primary",v:true}]});
+    if(v===null) return; removeOld=v}
+  await call(api.install,{mode:mode||curMode(),scope:sel.scope,dns:sel.dns,dnsIdx:sel.dnsIdx,removeOld});
+}
+async function doTest(){
+  if(S.running){const v=await modal({icon:"flask",title:t("m_test_t"),body:t("m_test_b",t("scs"+sel.scope),sel.scope===0?t("m_test_list"):""),
+     buttons:[{label:t("later"),v:false},{label:t("start_test"),cls:"gold",v:true}]});if(!v)return}
+  test={phase:"prep",text:"",s1:[],results:[],notes:[],scope:sel.scope,base:null,best:null};
+  selectTab("test");render();
+  await call(api.runTest,{mode:curMode(),scope:sel.scope,dns:sel.dns,dnsIdx:sel.dnsIdx},$("#custom").value.trim());
+}
+async function doSites(){sites={running:true,text:""};selectTab("sites");render();if(!await call(api.checkSites)){sites=null;render()}}
+function selectTab(x){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("sel",b.dataset.t===x));
+  $("#pT").hidden=x!=="test";$("#pS").hidden=x!=="sites";$("#pL").hidden=x!=="log"}
+async function setLanguage(l){lang=l;try{localStorage.setItem("bgdpi.lang",l)}catch(e){}try{await api.setLang(l)}catch(e){}render();renderLog()}
+
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("button,.opt");if(!el)return;
+  if(el.dataset.lang) return setLanguage(el.dataset.lang);
+  if(el.id==="pbtn"){const pop=$("#pop");pop.classList.toggle("show");el.classList.toggle("open");if(pop.classList.contains("show")){$("#q").value="";renderPicker();setTimeout(()=>$("#q").focus(),20)}return}
+  if(el.classList.contains("opt")){sel.mode=el.dataset.a;$("#custom").value="";closePop();render();return}
+  if(el.classList.contains("sc")){sel.scope=+el.dataset.i;render();return}
+  if(el.id==="dnsSw"){sel.dns=!sel.dns;render();return}
+  if(el.parentElement&&el.parentElement.id==="dnsSeg"){sel.dnsIdx=+el.dataset.i;render();return}
+  if(el.classList.contains("tab")){selectTab(el.dataset.t);return}
+  if(busy||el.dataset.mi!==undefined) return;
+  switch(el.id){
+    case "bApply": return doInstall();
+    case "power": if(!S.installed) return doInstall(); return call(S.running?api.stop:api.start);
+    case "bTest": case "bRetest": return doTest();
+    case "bCheck2": case "bCheck3": return doSites();
+    case "bList": return call(api.editList);
+    case "bRemove":{const v=await modal({kind:"danger",icon:"trash",title:t("m_rm_t"),body:t("m_rm_b"),
+        buttons:[{label:t("later"),v:false},{label:t("a_remove"),cls:"red",v:true}]});if(v) await call(api.remove);return}
+    case "bUseBest":{const b=(test&&test.best)||(S.lastTest&&S.lastTest.best);sel.scope=test?test.scope:S.lastTest.scope;
+        if(modeOf(b.mode)){sel.mode=b.mode;$("#custom").value=""}else $("#custom").value=b.mode;render();return doInstall(b.mode)}
+    case "bPickBest":{const b=(test&&test.best)||(S.lastTest&&S.lastTest.best);if(modeOf(b.mode)){sel.mode=b.mode;$("#custom").value=""}else $("#custom").value=b.mode;
+        render();toast("ok",t("picked"));return}
+  }
+});
+function closePop(){$("#pop").classList.remove("show");$("#pbtn").classList.remove("open")}
+document.addEventListener("mousedown",e=>{if(!e.target.closest("#picker"))closePop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
+$("#q").addEventListener("input",renderPicker);
+$("#custom").addEventListener("input",()=>{renderPicker();renderActions()});
+
+/* ================= backend events ================= */
+window.onEvent=function(ev){
+  const k=ev.kind,d=ev.data||{};
+  switch(k){
+    case "state":{const key=x=>JSON.stringify([x.installed,x.mode,x.scope,x.dns,x.dnsIdx]);const ch=!S||key(S)!==key(d.state);
+      S=d.state;if(ch&&!busy) syncSel();renderTop();renderHero();renderActions();if(!test)renderTest();break}
+    case "op_start": busy={op:d.op,title:d.title};addLog(d.title+"…");render();break;
+    case "op_end":
+      busy=null;
+      if(d.ok){if(d.msg){toast("ok",d.msg);addLog(d.msg,"o")}}else{toast("err",d.error);addLog(t("err")+": "+d.error,"e")}
+      if(d.op==="test"&&test){test.phase="done";if(d.report){test.best=d.report.best;test.base=d.report.base}}
+      if(d.op==="sites") sites=d.ok&&d.compat?{compat:d.compat,banned:d.banned,when:Date.now()}:null;
+      if(d.state){S=d.state;syncSel()}
+      render();break;
+    case "log": addLog(d.s,d.k);break;
+    case "test_phase": if(test){test.phase=d.phase;test.text=d.text;renderTest()}break;
+    case "test_baseline": if(test){test.base=d.base;renderTest()}break;
+    case "test_note": if(test){test.notes.push(d.text);renderTest()}break;
+    case "test_stage1_start": if(test){test.phase="stage1";test.list1=d.list;renderTest()}break;
+    case "test_stage1": if(test){test.s1[d.i]=d;renderTest()}break;
+    case "test_stage2_start": if(test){test.phase="stage2";test.list2=d.list;test.checkOthers=d.checkOthers;renderTest()}break;
+    case "test_stage2": if(test){test.results.push(d.result);renderTest()}break;
+    case "site_phase": if(sites){sites.text=d.text;renderSites()}break;
+  }
+};
+function syncSel(){
+  if(!S.installed) return;
+  if(modeOf(S.mode)){sel.mode=S.mode;$("#custom").value=""}else $("#custom").value=S.mode;
+  sel.scope=S.scope;sel.dns=S.dns;if(S.dns)sel.dnsIdx=S.dnsIdx;
+}
+
+/* ================= boot ================= */
+async function boot(){
+  if(typeof window.ddpi_getState!=="function") installMock();
+  $("#logo").innerHTML=LOGO;
+  S=await api.state();
+  $("#ver").textContent=S.version&&S.version!=="dev"?S.version:"";
+  let saved=null;try{saved=localStorage.getItem("bgdpi.lang")}catch(e){}
+  lang=saved&&D[saved]?saved:(S.lang&&D[S.lang]?S.lang:"en");
+  try{await api.setLang(lang)}catch(e){}
+  syncSel();
+  if(S.lastTest&&S.lastTest.best&&!S.installed) sel.mode=S.lastTest.best.mode;
+  addLog(t("opened",S.installDir));
+  render();
+}
+boot();
+
+/* ================= preview-only mock backend (unused in the real app) ================= */
+function installMock(){
+  const modes=[["TTL","--set-ttl 3","rec_tt"],["TTL","--set-ttl 2",""],["TTL","--set-ttl 4",""],["TTL","--set-ttl 5",""],["TTL","--set-ttl 6",""],["TTL","--auto-ttl",""],["TTL","--auto-ttl 2-4-10",""],["TTL","-5",""],["TTL","-5 --set-ttl 3",""],["TTL","-5 --set-ttl 4",""],["TTL","-5 --set-ttl 5",""],["TTL","-5 --set-ttl 6",""],["TTL","-5 --max-payload 1500",""],
+   ["SEQ","-6",""],["SEQ","-7",""],["SEQ","-8",""],["SEQ","-9","quic"],["SEQ","--wrong-seq",""],["SEQ","--wrong-chksum",""],["SEQ","--wrong-seq --wrong-chksum",""],["SEQ","-6 --max-payload 1500",""],["SEQ","-8 --max-payload 1500",""],
+   ["KARMA","-6 --set-ttl 5","vodafone"],["KARMA","-6 --set-ttl 3",""],["KARMA","-6 --set-ttl 4",""],["KARMA","-6 --set-ttl 6",""],["KARMA","-6 -5 -e 2","trfixed"],["KARMA","-7 --set-ttl 5",""],["KARMA","-8 --set-ttl 5",""],["KARMA","--wrong-chksum --set-ttl 5",""],
+   ["FAKE","--set-ttl 3 --fake-resend 3",""],["FAKE","--set-ttl 5 --fake-gen 5",""],["FAKE","-6 --fake-resend 3",""],["FAKE","-6 --fake-gen 5",""],["FAKE","-5 --fake-gen 5 --fake-resend 2",""],
+   ["PARÇA","-1",""],["PARÇA","-2",""],["PARÇA","-3",""],["PARÇA","-4",""],["PARÇA","-e 1",""],["PARÇA","-e 1 --native-frag",""],["PARÇA","-e 1 --reverse-frag","nofake"],["PARÇA","--frag-by-sni -e 2 --reverse-frag",""],
+   ["P+F","--set-ttl 3 --frag-by-sni -e 2 --reverse-frag",""],["P+F","-5 --frag-by-sni",""],["P+F","-6 --frag-by-sni",""],["P+F","-6 --set-ttl 5 --frag-by-sni",""]].map(([group,args,note])=>({group,args,note}));
+  const BN=["pastebin.com","www.roblox.com","www.wattpad.com"];
+  const R=(mode,marks,avg,broken,unl)=>({mode,marks,ok:marks.split("+").length-1,total:5,avgMs:avg,maxMs:avg*2,broken,unlocked:unl});
+  const res=[R("--set-ttl 3","+++++",240,[],BN),R("--set-ttl 4","+++++",200,[],BN),R("--set-ttl 5","+++++",250,["www.google.com"],BN),
+    R("--set-ttl 6","+++++",230,["www.google.com","www.youtube.com","www.turkiye.gov.tr"],BN),R("--auto-ttl","+++++",240,[],BN.slice(0,2)),
+    R("-6","+++++",230,["store.steampowered.com","www.hepsiburada.com"],BN),R("-7","+++x+",200,[],BN),R("-e 1 --reverse-frag","+++++",230,[],BN)];
+  const base={dnsOk:true,dnsAddrs:["162.159.138.232"],discordBlocked:true,checkOthers:true,compatOk:15,compatTotal:16,banned:BN};
+  const state={installed:true,running:true,oldSvc:false,otherLocation:false,legacy:false,lang:"tr",mode:"--set-ttl 3",scope:2,dns:true,dnsIdx:1,installDir:"C:\\ProgramData\\BetterGoodbyeDPI",
+    modes,dnsTargets:[{name:"Yandex",addr:"77.88.8.8",port:1253},{name:"Quad9",addr:"9.9.9.9",port:9953}],lastTest:{when:Date.now()-36e5*17,scope:2,dns:true,dnsIdx:1,base,stage1N:47,passed:34,results:res,best:res[1]}};
+  const q=new URLSearchParams((location.hash||"#").slice(1));const view=q.get("v")||"idle";
+  if(q.get("lang")) try{localStorage.setItem("bgdpi.lang",q.get("lang"))}catch(e){}
+  document.head.insertAdjacentHTML("beforeend","<style>*{transition:none!important}</style>");
+  if(view==="fresh"){state.installed=false;state.running=false;state.lastTest=null;state.oldSvc=true}
+  if(view==="legacy"){state.legacy=true;state.otherLocation=true;state.scope=1}
+  const ok=()=>Promise.resolve({ok:true});
+  window.ddpi_getState=()=>Promise.resolve(state);window.ddpi_setLang=l=>Promise.resolve(l);
+  for(const n of ["install","start","stop","remove","editList","checkSites","runTest"]) window["ddpi_"+n]=ok;
+  const E=(kind,data)=>window.onEvent({kind,data});
+  setTimeout(()=>{
+    if(view==="running"||view==="done"){
+      test={phase:"prep",text:"",s1:[],results:[],notes:[],scope:2,base:null,best:null};
+      E("op_start",{op:"test",title:t("a_test")});E("test_baseline",{base});E("test_stage1_start",{list:modes.map(m=>m.args)});
+      const st=["ok","fail","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","fail","fail","fail","fail","fail","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","fail","fail","fail","fail","fail","fail","ok","ok","ok","ok","fail","ok"];
+      const upto=view==="running"?29:47;
+      for(let i=0;i<upto;i++) E("test_stage1",{i,mode:modes[i].args,state:st[i],ms:400+i*3});
+      if(view==="done"){E("test_stage2_start",{list:res.map(r=>r.mode),checkOthers:true});res.forEach((r,i)=>E("test_stage2",{i,result:r}));
+        E("op_end",{op:"test",ok:true,msg:t("p_done"),report:{best:res[1],base}})}
+      selectTab("test");
+    }
+    if(view==="sites"){selectTab("sites");
+      const C=["s.pinimg.com","i.pinimg.com","www.google.com","www.youtube.com","www.instagram.com","www.wikipedia.org","www.cloudflare.com","www.akamai.com","www.microsoft.com","www.netflix.com","store.steampowered.com","www.epicgames.com","www.trendyol.com","www.hepsiburada.com","www.turkiye.gov.tr","www.garantibbva.com.tr"];
+      E("op_end",{op:"sites",ok:true,msg:t("si_ok"),compat:C.map((h,i)=>({host:h,base:i!==15,now:i!==15})),banned:["pastebin.com","www.roblox.com","www.wattpad.com","imgur.com"].map((h,i)=>({host:h,base:i===3,now:true}))})}
+    if(view==="picker") $("#pbtn").click();
+  },60);
+}
+</script>
+</body>
+</html>
