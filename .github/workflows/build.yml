@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Version
+        id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT";
+          else echo "version=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Fetch GoodbyeDPI (verified by SHA-256)
+        run: bash scripts/fetch-goodbyedpi.sh
+
+      - name: Vet
+        run: GOOS=windows GOARCH=amd64 go vet ./...
+
+      - name: Build
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          bash build.sh
+          sha256sum BetterGoodbyeDPI.exe | tee BetterGoodbyeDPI.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BetterGoodbyeDPI-${{ steps.v.outputs.version }}
+          path: |
+            BetterGoodbyeDPI.exe
+            BetterGoodbyeDPI.exe.sha256
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            BetterGoodbyeDPI.exe
+            BetterGoodbyeDPI.exe.sha256
+          generate_release_notes: true
