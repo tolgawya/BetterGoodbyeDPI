@@ -246,7 +246,7 @@ func runTest(base Options, custom string) (rep *TestReport, wasRunning bool, err
 	rep = &TestReport{When: time.Now(), Scope: base.Scope, DNS: base.DNS, DNSIdx: base.DNSIdx}
 	wasRunning = queryStatus().Running
 	emit("test_phase", map[string]any{"phase": "prep", "text": T("ph_prep")})
-	if err = extractPayload(); err != nil {
+	if err = installFiles(); err != nil {
 		return
 	}
 	if err = serviceStop(); err != nil {

@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -174,7 +175,7 @@ func bindAll() {
 	}))
 	must(w.Bind("ddpi_editList", func() map[string]any {
 		return runOp("list", T("op_list"), func() (map[string]any, error) {
-			if err := extractPayload(); err != nil {
+			if err := installFiles(); err != nil {
 				return nil, err
 			}
 			if err := exec.Command("notepad.exe", listPath()).Run(); err != nil {
@@ -268,6 +269,21 @@ func msgBox(text string) {
 	pMsgBox.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x10)
 }
 
+// enableCrashLog makes Go write unhandled crashes to a file; a GUI program has no console to show them.
+// Nothing is written while the program works normally.
+func enableCrashLog(path string) {
+	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if st, err := os.Stat(path); err == nil && st.Size() > 1<<20 {
+		flags = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+	}
+	f, err := os.OpenFile(path, flags, 0o644)
+	if err != nil {
+		return
+	}
+	defer f.Close() // SetCrashOutput keeps its own handle
+	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
+}
+
 func main() {
 	// Single instance: if already open, bring that window to the front.
 	name, _ := windows.UTF16PtrFromString("Global\\BetterGoodbyeDPI_UI")
@@ -285,6 +301,7 @@ func main() {
 	os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "FF000000")
 	data := filepath.Join(os.Getenv("LOCALAPPDATA"), appName, "WebView2")
 	_ = os.MkdirAll(data, 0o755)
+	enableCrashLog(filepath.Join(os.Getenv("LOCALAPPDATA"), appName, "crash.log"))
 
 	sc := dpiScale()
 	px := func(v float64) uint { return uint(v * sc) }

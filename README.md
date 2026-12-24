@@ -38,7 +38,7 @@ GoodbyeDPI works well, but picking the right flags is trial and error. A flag th
 | **Scopes** | *List only* · *List + hidden SNI* · *Everywhere* |
 | **DNS redirect** | Quad9 `9.9.9.9:9953` or Yandex `77.88.8.8:1253` (IPv4 + IPv6). This only affects programs that send plain DNS themselves; Windows' own DoH is left alone. |
 | **Clean uninstall** | Removes the service, the WinDivert driver and the program data. |
-| **Single exe** | GoodbyeDPI and WinDivert are embedded and unpacked to `%ProgramData%\BetterGoodbyeDPI` on install. |
+| **Open package** | GoodbyeDPI and WinDivert are separate files in the zip. The app checks them by SHA-256 and copies them to `%ProgramData%\BetterGoodbyeDPI` on install. |
 
 <p align="center">
   <img src="docs/test-en.png" width="49%" alt="Auto test running">
@@ -47,13 +47,13 @@ GoodbyeDPI works well, but picking the right flags is trial and error. A flag th
 
 ## Download
 
-Get `BetterGoodbyeDPI.exe` from [Releases](../../releases). Each release also has a `.sha256` file.
+Get `BetterGoodbyeDPI-vX.Y.Z.zip` from [Releases](../../releases) and extract **all of it** to a folder. Don't run the exe from inside the zip: it needs the `goodbyedpi` folder next to it. Each release also has a `SHA256SUMS.txt` file.
 
 **Requirements:** Windows 10/11 x64, administrator rights (WinDivert loads a kernel driver), and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). WebView2 is already installed on Windows 11 and on most Windows 10 machines.
 
 ## Usage
 
-1. Run `BetterGoodbyeDPI.exe` and accept the UAC prompt.
+1. Run `BetterGoodbyeDPI.exe` from the extracted folder and accept the UAC prompt.
 2. Click **Auto test** and wait 1–3 minutes.
 3. Click **Install this setting** on the best result.
 
@@ -73,9 +73,9 @@ Click **Site list** to edit `blacklist.txt`. The service restarts when you close
 
 BetterGoodbyeDPI is a manager. It does **not** change GoodbyeDPI. The app:
 
-1. embeds the original `goodbyedpi.exe` / `WinDivert.dll` / `WinDivert64.sys` (x86_64) from GoodbyeDPI **0.2.3rc3**;
+1. ships the original `goodbyedpi.exe` / `WinDivert.dll` / `WinDivert64.sys` (x86_64) from GoodbyeDPI **0.2.3rc3** in the `goodbyedpi` folder and checks their SHA-256 before using them;
 2. for tests, starts GoodbyeDPI as a temporary process with each candidate flag set and probes Discord endpoints over TLS;
-3. on install, writes the files to `%ProgramData%\BetterGoodbyeDPI` and registers a service named `BetterGoodbyeDPI` with the chosen arguments.
+3. on install, copies the files to `%ProgramData%\BetterGoodbyeDPI` and registers a service named `BetterGoodbyeDPI` with the chosen arguments.
 
 The UI is HTML rendered in WebView2 ([go-webview2](https://github.com/jchv/go-webview2)). The back end is Go.
 
@@ -86,21 +86,21 @@ The GoodbyeDPI binaries are not stored in this repository. The fetch script down
 **Windows (PowerShell):**
 
 ```powershell
-.\build.ps1 -Version v1.0.0
+.\build.ps1 -Version v1.0.1
 ```
 
 **Linux / macOS (cross-compile):**
 
 ```bash
-VERSION=v1.0.0 bash build.sh
+VERSION=v1.0.1 bash build.sh
 ```
 
-Requires Go 1.26+. Both scripts run [go-winres](https://github.com/tc-hib/go-winres) to embed the icon, manifest and version info.
+Requires Go 1.26+. The output is a zip in `dist`. Both scripts run [go-winres](https://github.com/tc-hib/go-winres) to embed the icon, manifest and version info.
 
-**CI:** every push builds the exe in GitHub Actions. Pushing a `v*` tag creates a release with the exe and its checksum:
+**CI:** every push builds the exe in GitHub Actions. Pushing a `v*` tag creates a release with the zip and `SHA256SUMS.txt`:
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.0.1 && git push origin v1.0.1
 ```
 
 ## FAQ
@@ -108,8 +108,23 @@ git tag v1.0.0 && git push origin v1.0.0
 **Is my traffic encrypted? Is this a VPN?**
 No. GoodbyeDPI changes how packets are split and sent, so the ISP's DPI box can't read the hostname. Your IP and route stay the same. Sites that are blocked by IP address will still be blocked.
 
-**Antivirus flags the exe.**
-WinDivert is a packet-capture driver, and some scanners flag every program that bundles it. You can compare the hashes in `payload/README.md` with the official GoodbyeDPI release, or build the exe yourself.
+**Microsoft Defender or another antivirus removes the file.**
+The exe is unsigned, runs as administrator, installs a service and uses a network driver. Antivirus programs can mistake that behavior for malware. Before you restore anything, compare the SHA-256 of your zip with `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash .\BetterGoodbyeDPI-v1.0.1.zip
+```
+
+If it doesn't match, delete the file. If it matches and you trust this source code, you can restore the program and [report the false positive to Microsoft](https://www.microsoft.com/wdsi/filesubmission). If you are not sure, build it yourself. Don't turn off your antivirus.
+
+**The window is gone but Discord still works.**
+The service runs separately. Only the settings window may have been removed; check your antivirus quarantine.
+
+**Smart App Control blocks the app.**
+This Windows 11 setting blocks unsigned apps and has no exception for a single app. The app can't run while it is on.
+
+**The app closes by itself.**
+Look at `%LOCALAPPDATA%\BetterGoodbyeDPI\crash.log`. If it is empty, an antivirus most likely closed the app. If it isn't, attach its contents to an issue.
 
 **Will it affect games?**
 In *List only* mode, no. In every mode GoodbyeDPI handles only HTTP/HTTPS on TCP ports 80/443, plus plain DNS on UDP 53 when redirect is on. Game traffic usually goes over other UDP ports and is not touched. The `-9` preset also blocks QUIC (UDP 443), so browsers fall back to TCP.

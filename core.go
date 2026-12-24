@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"embed"
 	"errors"
-	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,15 +13,17 @@ import (
 	"syscall"
 	"time"
 
+	"bettergoodbyedpi/internal/bundle"
+
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
-// payload/ holds the unmodified GoodbyeDPI x86_64 release files (goodbyedpi.exe,
-// WinDivert.dll, WinDivert64.sys) and their licenses. See scripts/fetch-goodbyedpi.*.
+// Only the license texts are embedded. The unmodified GoodbyeDPI files ship next to the exe
+// in the goodbyedpi folder and are hash-checked before use (see internal/bundle).
 //
-//go:embed payload
-var payload embed.FS
+//go:embed payload/licenses
+var licenses embed.FS
 
 // appVersion is overridden at build time: -ldflags "-X main.appVersion=v1.2.3"
 var appVersion = "dev"
@@ -40,6 +41,15 @@ var (
 	installDir = filepath.Join(os.Getenv("ProgramData"), appName)
 	legacyDirs = []string{filepath.Join(os.Getenv("ProgramData"), "DiscordDPI")}
 )
+
+// bundleDir is the folder with the original GoodbyeDPI files, next to BetterGoodbyeDPI.exe.
+func bundleDir() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return "goodbyedpi"
+	}
+	return filepath.Join(filepath.Dir(exe), "goodbyedpi")
+}
 
 func gdpiPath() string { return filepath.Join(installDir, "goodbyedpi.exe") }
 func listPath() string { return filepath.Join(installDir, "blacklist.txt") }
@@ -151,39 +161,51 @@ func (o Options) Args() []string {
 
 // ---------- files ----------
 
-func extractPayload() error {
-	if _, err := payload.ReadFile("payload/goodbyedpi.exe"); err != nil {
-		return errors.New("this build does not contain the GoodbyeDPI files (run scripts/fetch-goodbyedpi before building)")
+// writeIfChanged leaves an identical file alone (it may be in use by the running service).
+func writeIfChanged(name string, data []byte) error {
+	dst := filepath.Join(installDir, name)
+	if old, err := os.ReadFile(dst); err == nil && bytes.Equal(old, data) {
+		return nil
 	}
-	if err := os.MkdirAll(installDir, 0o755); err != nil {
+	if err := os.WriteFile(dst, data, 0o644); err != nil {
+		return errors.New(T("err_write", name, err))
+	}
+	return nil
+}
+
+// installFiles copies the GoodbyeDPI files and the licenses to installDir. Every GoodbyeDPI file is
+// checked against its pinned hash first; an intact copy from an earlier install is accepted too.
+func installFiles() error {
+	files := make([][]byte, len(bundle.Files))
+	for i, f := range bundle.Files {
+		b, err := bundle.Read(f, bundleDir(), installDir)
+		if errors.Is(err, bundle.ErrChanged) {
+			return errors.New(T("err_changed", f.Name))
+		} else if err != nil {
+			return errors.New(T("err_missing", f.Name, bundleDir()))
+		}
+		files[i] = b
+	}
+	if err := os.MkdirAll(filepath.Join(installDir, "licenses"), 0o755); err != nil {
 		return err
 	}
-	err := fs.WalkDir(payload, "payload", func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
+	for i, f := range bundle.Files {
+		if err := writeIfChanged(f.Name, files[i]); err != nil {
 			return err
 		}
-		rel := strings.TrimPrefix(strings.TrimPrefix(p, "payload"), "/")
-		if rel == "" || strings.EqualFold(filepath.Ext(rel), ".md") {
-			return nil
-		}
-		dst := filepath.Join(installDir, filepath.FromSlash(rel))
-		if d.IsDir() {
-			return os.MkdirAll(dst, 0o755)
-		}
-		data, err := payload.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		if old, err := os.ReadFile(dst); err == nil && bytes.Equal(old, data) {
-			return nil // identical file already there (fine even if it is in use)
-		}
-		if err := os.WriteFile(dst, data, 0o644); err != nil {
-			return errors.New(T("err_write", rel, err))
-		}
-		return nil
-	})
+	}
+	lic, err := licenses.ReadDir("payload/licenses")
 	if err != nil {
 		return err
+	}
+	for _, e := range lic {
+		b, err := licenses.ReadFile("payload/licenses/" + e.Name())
+		if err != nil {
+			return err
+		}
+		if err := writeIfChanged(filepath.Join("licenses", e.Name()), b); err != nil {
+			return err
+		}
 	}
 	migrateFiles()
 	if _, err := os.Stat(listPath()); os.IsNotExist(err) {
@@ -382,7 +404,7 @@ func install(o Options, removeOld bool) error {
 			_ = deleteService(m, oldSvcName)
 		}
 		killAllGdpi()
-		if err := extractPayload(); err != nil {
+		if err := installFiles(); err != nil {
 			return err
 		}
 		if err := deleteService(m, svcName); err != nil {

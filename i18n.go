@@ -67,14 +67,22 @@ func T(key string, a ...any) string {
 }
 
 var msgs = map[string]map[string]string{
-	"err_mgr":       {"tr": "servis yöneticisine bağlanılamadı: %v", "en": "could not connect to the service manager: %v", "ru": "не удалось подключиться к диспетчеру служб: %v"},
-	"err_stop":      {"tr": "%s servisi durdurulamadı", "en": "could not stop the %s service", "ru": "не удалось остановить службу %s"},
-	"err_noinst":    {"tr": "servis kurulu değil", "en": "the service is not installed", "ru": "служба не установлена"},
-	"err_start":     {"tr": "servis başlatılamadı: %v", "en": "could not start the service: %v", "ru": "не удалось запустить службу: %v"},
-	"err_norun":     {"tr": "servis başlatıldı ama çalışır duruma geçmedi", "en": "the service was started but never reached the running state", "ru": "служба запущена, но не перешла в рабочее состояние"},
-	"err_delete":    {"tr": "eski servis silinemedi: %v", "en": "could not remove the old service: %v", "ru": "не удалось удалить старую службу: %v"},
-	"err_create":    {"tr": "servis oluşturulamadı (birkaç saniye sonra tekrar dene): %v", "en": "could not create the service (try again in a few seconds): %v", "ru": "не удалось создать службу (повторите через несколько секунд): %v"},
-	"err_write":     {"tr": "%s yazılamadı: %v", "en": "could not write %s: %v", "ru": "не удалось записать %s: %v"},
+	"err_mgr":    {"tr": "servis yöneticisine bağlanılamadı: %v", "en": "could not connect to the service manager: %v", "ru": "не удалось подключиться к диспетчеру служб: %v"},
+	"err_stop":   {"tr": "%s servisi durdurulamadı", "en": "could not stop the %s service", "ru": "не удалось остановить службу %s"},
+	"err_noinst": {"tr": "servis kurulu değil", "en": "the service is not installed", "ru": "служба не установлена"},
+	"err_start":  {"tr": "servis başlatılamadı: %v", "en": "could not start the service: %v", "ru": "не удалось запустить службу: %v"},
+	"err_norun":  {"tr": "servis başlatıldı ama çalışır duruma geçmedi", "en": "the service was started but never reached the running state", "ru": "служба запущена, но не перешла в рабочее состояние"},
+	"err_delete": {"tr": "eski servis silinemedi: %v", "en": "could not remove the old service: %v", "ru": "не удалось удалить старую службу: %v"},
+	"err_create": {"tr": "servis oluşturulamadı (birkaç saniye sonra tekrar dene): %v", "en": "could not create the service (try again in a few seconds): %v", "ru": "не удалось создать службу (повторите через несколько секунд): %v"},
+	"err_write":  {"tr": "%s yazılamadı: %v", "en": "could not write %s: %v", "ru": "не удалось записать %s: %v"},
+	"err_missing": {
+		"tr": "%s bulunamadı. Zip'i tamamen çıkar ve exe'yi o klasörden aç (aranan klasör: %s). Dosya sonradan kaybolduysa antivirüsünün karantinasına bak.",
+		"en": "%s was not found. Extract the whole zip and run the exe from that folder (looked in: %s). If the file disappeared later, check your antivirus quarantine.",
+		"ru": "Файл %s не найден. Распакуйте весь zip и запустите exe из этой папки (искали в: %s). Если файл пропал позже, проверьте карантин антивируса."},
+	"err_changed": {
+		"tr": "%s orijinal GoodbyeDPI dosyasıyla aynı değil, bu yüzden kullanılmadı. Zip'i Releases sayfasından yeniden indir.",
+		"en": "%s does not match the original GoodbyeDPI file, so it was not used. Download the zip again from the Releases page.",
+		"ru": "Файл %s не совпадает с оригиналом GoodbyeDPI и не был использован. Скачайте zip заново со страницы Releases."},
 	"err_notrun":    {"tr": "servis çalışmıyor; önce kur veya başlat", "en": "the service is not running; install or start it first", "ru": "служба не запущена; сначала установите или запустите её"},
 	"err_busy":      {"tr": "Başka bir işlem sürüyor, bitmesini bekle.", "en": "Another operation is in progress, please wait.", "ru": "Выполняется другая операция, подождите."},
 	"err_emptymode": {"tr": "Yöntem boş olamaz.", "en": "The method cannot be empty.", "ru": "Метод не может быть пустым."},

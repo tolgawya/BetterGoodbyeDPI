@@ -1,9 +1,9 @@
 # Third-party notices
 
 BetterGoodbyeDPI is licensed under the Apache License 2.0 (see `LICENSE`).
-The release executable contains the following third-party components.
+The release zip contains the following third-party components.
 
-## Embedded binaries (from the GoodbyeDPI 0.2.3rc3 release, x86_64, unmodified)
+## Separate files in `goodbyedpi/` (from the GoodbyeDPI 0.2.3rc3 release, x86_64, unmodified)
 
 | Component | Files | License | Source |
 |---|---|---|---|
@@ -17,7 +17,8 @@ in `%ProgramData%\BetterGoodbyeDPI\licenses`.
 
 WinDivert is used as a separate, unmodified dynamic library and driver, and the
 LGPL lets you replace it: put your own `WinDivert.dll` / `WinDivert64.sys` builds
-in `payload/` and rebuild (update the hashes in `scripts/fetch-goodbyedpi.*`), or replace the
+in `payload/` and rebuild (update the hashes in `scripts/fetch-goodbyedpi.*` and
+`internal/bundle/bundle.go`), or replace the
 installed files in `%ProgramData%\BetterGoodbyeDPI` while the service is stopped.
 WinDivert source code: https://github.com/basil00/WinDivert
 
@@ -28,7 +29,7 @@ License texts: `payload/licenses/LICENSE-go*.txt`, `LICENSE-webview2-sdk.txt` (a
 | Module | License |
 |---|---|
 | github.com/jchv/go-webview2 | MIT |
-| ↳ Microsoft WebView2 SDK loader (`WebView2Loader.dll`, embedded by go-webview2) | BSD-3-Clause, © Microsoft Corporation |
+| ↳ Microsoft WebView2 SDK loader (`WebView2Loader.dll`, embedded by go-webview2 and shipped next to the exe) | BSD-3-Clause, © Microsoft Corporation |
 | github.com/jchv/go-winloader | ISC |
 | golang.org/x/sys | BSD-3-Clause |
 | Go standard library | BSD-3-Clause |
