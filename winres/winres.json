@@ -41,7 +41,7 @@
             "FileDescription": "BetterGoodbyeDPI",
             "ProductName": "BetterGoodbyeDPI",
             "OriginalFilename": "BetterGoodbyeDPI.exe",
-            "LegalCopyright": "Apache License 2.0. Bundles GoodbyeDPI (Apache-2.0) and WinDivert (LGPL-3.0)."
+            "LegalCopyright": "Apache License 2.0. Uses GoodbyeDPI (Apache-2.0) and WinDivert (LGPL-3.0), shipped as separate files."
           }
         }
       }
