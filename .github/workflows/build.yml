@@ -37,20 +37,21 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           bash build.sh
-          sha256sum BetterGoodbyeDPI.exe | tee BetterGoodbyeDPI.exe.sha256
+          cd dist
+          (sha256sum BetterGoodbyeDPI-*.zip; cd BetterGoodbyeDPI; sha256sum BetterGoodbyeDPI.exe) | tee SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: BetterGoodbyeDPI-${{ steps.v.outputs.version }}
           path: |
-            BetterGoodbyeDPI.exe
-            BetterGoodbyeDPI.exe.sha256
+            dist/*.zip
+            dist/SHA256SUMS.txt
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            BetterGoodbyeDPI.exe
-            BetterGoodbyeDPI.exe.sha256
+            dist/*.zip
+            dist/SHA256SUMS.txt
           generate_release_notes: true
